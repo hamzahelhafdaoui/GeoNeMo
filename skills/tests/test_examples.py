@@ -20,6 +20,7 @@ SKILLS = {
     "geonemo-gkb-publish",
     "geonemo-gkb-research",
     "geonemo-imagery-discovery",
+    "geonemo-osint-pad-confirm",
     "geonemo-report-generation",
 }
 REQUIRED_SECTIONS = {

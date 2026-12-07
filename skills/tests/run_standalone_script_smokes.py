@@ -33,6 +33,7 @@ EXPECTED_SCRIPTS = {
         "select_region_footprints.py",
         "verify_raster_overlap.py",
     },
+    "geonemo-osint-pad-confirm": set(),
     "geonemo-report-generation": {"render_report.py"},
 }
 

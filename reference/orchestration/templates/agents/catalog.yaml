@@ -11,3 +11,7 @@ agents:
   lifecycle: active
   interaction_modes:
   - chat
+- name: osint-pad-observer
+  lifecycle: active
+  interaction_modes:
+  - chat

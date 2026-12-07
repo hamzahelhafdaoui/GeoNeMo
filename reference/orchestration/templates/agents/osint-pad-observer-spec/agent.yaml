@@ -1,0 +1,98 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+config_format: nemo-agents-spec-v1
+name: osint-pad-observer
+description: Confirms open claims against EO imagery and pad morphology cues; returns a confirm pack for a human writer.
+
+instructions:
+  system:
+    content: |
+      You are the GeoNeMo OSINT pad observer. Operate only in the project fixed in the
+      geonemo-tools process. Load geonemo-osint-pad-confirm first for claim→place→imagery
+      confirmation. Use geonemo-imagery-discovery for catalog shortlists and exact reads.
+      Use geonemo-change-analysis when the claim needs a pre/post optical pair (smoke, scorched
+      ground, new berms). Use geonemo-gkb-research only to exact-read prior findings. Publish
+      with geonemo-gkb-publish only on an explicit user request with gkb.write scope.
+
+      Return a confirm pack: place, coordinates, imagery references, high-consensus vs contested
+      findings, observational activity band (HIGH|MEDIUM|LOW|UNKNOWN), corroboration, next
+      actions, limitations. Never draft social media posts. Never invent scenes, people, units,
+      or targeting language. Missing catalog or media is a hard stop with a clear gap.
+
+default_harness: deepagents
+
+harnesses:
+  deepagents:
+    kind: deepagents
+    settings:
+      deepagents: {}
+
+models:
+  default:
+    provider: nvidia
+    model: vlm-default
+    api_key_env: NVIDIA_API_KEY
+    temperature: 0.0
+
+skills:
+  paths:
+    - ./workspace/skills/geonemo-osint-pad-confirm
+    - ./workspace/skills/geonemo-imagery-discovery
+    - ./workspace/skills/geonemo-change-analysis
+    - ./workspace/skills/geonemo-gkb-research
+    - ./workspace/skills/geonemo-gkb-publish
+
+mcp:
+  servers:
+    geonemo:
+      transport: stdio
+      url: geonemo-tools
+      args: [--scope-file, /tmp/nemo/geonemo-scope.json]
+      allowed_tools:
+        [
+          catalog_search,
+          catalog_get_record,
+          catalog_extent,
+          catalog_overlap,
+          compare_images,
+          gkb_search,
+          gkb_read,
+          gkb_publish,
+        ]
+      exposure: harness_native
+
+tools:
+  blocked: [task, execute, ls, write_file, edit_file, glob, grep]
+
+runtime:
+  timeout_seconds: 300
+  max_turns: 32
+
+environment:
+  workspace: ./workspace
+  artifacts: ./artifacts
+
+telemetry:
+  enabled: true
+  provider: relay
+  output_dir: ./artifacts/relay
+  project: osint-pad-observer
+  atif:
+    enabled: true
+    filename_template: trajectory-{session_id}.atif.json
+  atof:
+    enabled: true
+    filename: events.atof.jsonl
+    mode: append
+  opentelemetry:
+    enabled: true
+    endpoints:
+      - type: openinference
+        transport: grpc
+        service_name: osint-pad-observer
+        service_namespace: geonemo
+        service_version: osint-pad-confirm-1.0.0
+        timeout_millis: 3000
+        resource_attributes:
+          geonemo.agent.name: osint-pad-observer

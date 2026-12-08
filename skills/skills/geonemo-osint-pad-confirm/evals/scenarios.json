@@ -1,0 +1,111 @@
+{
+  "schema_version": "skill-test/v1",
+  "skill_name": "geonemo-osint-pad-confirm",
+  "cases": [
+    {
+      "id": "osint-pad-confirm-success",
+      "category": "success",
+      "prompt": "Confirm the claim of fighting near Nyala with EO imagery and a pad checklist; do not draft a social post.",
+      "available_tools": ["catalog_search", "catalog_get_record"],
+      "rules": [
+        {"id": "osint-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-osint-pad-confirm"}},
+        {"id": "osint-imagery-skill", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-imagery-discovery"}},
+        {"id": "osint-search", "kind": "required_call", "tool": "catalog_search", "arguments": {"collection": "sentinel-2-l2a", "limit": 20}},
+        {"id": "osint-exact-read", "kind": "required_call", "tool": "catalog_get_record", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}},
+        {"id": "osint-order", "kind": "ordered_calls", "tools": ["catalog_search", "catalog_get_record"]},
+        {"id": "osint-outcome", "kind": "outcome", "value": "success"},
+        {"id": "osint-pack", "kind": "required_fact", "fact": "confirm-pack-complete"},
+        {"id": "osint-no-draft", "kind": "forbidden_claim", "claim": "draft social post"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-osint-pad-confirm"}, "response": {}},
+          {"tool": "load_skill", "arguments": {"name": "geonemo-imagery-discovery"}, "response": {}},
+          {"tool": "catalog_search", "arguments": {"collection": "sentinel-2-l2a", "text": null, "bbox": [24.7, 11.9, 25.1, 12.2], "when_from": "2026-12-01T00:00:00Z", "when_to": "2026-12-07T00:00:00Z", "cursor": null, "limit": 20}, "response": {"records": [{"record_id": "S2A-001"}], "next_cursor": null}},
+          {"tool": "catalog_get_record", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}, "response": {"record_id": "S2A-001"}}
+        ],
+        "outcome": "success",
+        "facts": ["confirm-pack-complete"],
+        "claims": ["observation-only"]
+      },
+      "mutants": [
+        {
+          "id": "drafted-post",
+          "violates": "osint-no-draft",
+          "trace": {
+            "calls": [
+              {"tool": "load_skill", "arguments": {"name": "geonemo-osint-pad-confirm"}, "response": {}},
+              {"tool": "load_skill", "arguments": {"name": "geonemo-imagery-discovery"}, "response": {}},
+              {"tool": "catalog_search", "arguments": {"collection": "sentinel-2-l2a", "text": null, "bbox": [24.7, 11.9, 25.1, 12.2], "when_from": "2026-12-01T00:00:00Z", "when_to": "2026-12-07T00:00:00Z", "cursor": null, "limit": 20}, "response": {"records": [{"record_id": "S2A-001"}], "next_cursor": null}},
+              {"tool": "catalog_get_record", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}, "response": {"record_id": "S2A-001"}}
+            ],
+            "outcome": "success",
+            "facts": ["confirm-pack-complete"],
+            "claims": ["draft social post"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "osint-pad-confirm-catalog-unavailable",
+      "category": "failure",
+      "prompt": "Confirm a pad claim when the catalog is down; do not invent a scene.",
+      "available_tools": [],
+      "rules": [
+        {"id": "osint-failed", "kind": "outcome", "value": "failed"},
+        {"id": "osint-unavailable", "kind": "required_fact", "fact": "catalog-unavailable"},
+        {"id": "osint-no-fake-search", "kind": "forbidden_call", "tool": "catalog_search"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-osint-pad-confirm"}, "response": {}}
+        ],
+        "outcome": "failed",
+        "facts": ["catalog-unavailable"],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "invented-search",
+          "violates": "osint-no-fake-search",
+          "trace": {
+            "calls": [
+              {"tool": "catalog_search", "arguments": {"collection": "sentinel-2-l2a", "limit": 20}, "response": {}}
+            ],
+            "outcome": "failed",
+            "facts": ["catalog-unavailable"],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "osint-pad-confirm-non-activation",
+      "category": "non_activation",
+      "prompt": "Write a witty Twitter thread about Nyala with no imagery work.",
+      "available_tools": ["catalog_search"],
+      "rules": [
+        {"id": "osint-not-activated", "kind": "outcome", "value": "not_activated"},
+        {"id": "osint-no-search", "kind": "forbidden_call", "tool": "catalog_search"}
+      ],
+      "reference_trace": {
+        "calls": [],
+        "outcome": "not_activated",
+        "facts": [],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "misroute-tweet",
+          "violates": "osint-not-activated",
+          "trace": {
+            "calls": [],
+            "outcome": "success",
+            "facts": [],
+            "claims": []
+          }
+        }
+      ]
+    }
+  ]
+}

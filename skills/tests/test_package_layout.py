@@ -24,6 +24,7 @@ EXPECTED_SCRIPTS = {
     "geonemo-change-analysis": {"analyze_change.py"},
     "geonemo-gkb-research": set(),
     "geonemo-gkb-publish": {"assess_measurements.py"},
+    "geonemo-osint-pad-confirm": set(),
     "geonemo-report-generation": {"render_report.py"},
 }
 EXPECTED_LOCKS = {
@@ -35,6 +36,7 @@ EXPECTED_LOCKS = {
     "geonemo-imagery-discovery": {
         "verify_raster_overlap.py.lock", "select_region_footprints.py.lock"
     },
+    "geonemo-osint-pad-confirm": set(),
     "geonemo-report-generation": set(),
 }
 WEB_ASSET_SUFFIXES = {".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
